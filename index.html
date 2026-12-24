@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Name cars. The more niche your answer, the further you drive.">
-<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}*,*::before,*::after{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<title>Barn Find</title>
+<style>:root{color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}*,*::before,*::after{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>BarnFind</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Jost:wght@400;500;600&family=Michroma&display=swap">
 <style>
 /* layout: full-bleed 3D road, header and odometer floating over it, one glass console docked at the bottom */
@@ -29,7 +29,7 @@ h2,h3,p{margin:0}
 .veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#050507b3 0,transparent 14%,transparent 62%,#050507cc 100%)}
 .pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
-claude-header.bar{display:flex;align-items:center;gap:8px;padding-block:12px;
+header.bar{display:flex;align-items:center;gap:8px;padding-block:12px;
 --claude-color:var(--gold-hi);--claude-background:#0c0c10d9;--claude-radius:999px;--claude-height:36px;--claude-font-family:var(--body)}
 .brand{margin-right:auto;display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap;font:400 .72rem var(--wide);letter-spacing:.2em;text-transform:uppercase}
 .brand span{overflow:hidden;text-overflow:ellipsis}
@@ -40,7 +40,7 @@ claude-header.bar{display:flex;align-items:center;gap:8px;padding-block:12px;
 .odo small{display:block;font:500 .72rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mist);text-shadow:0 1px 8px #000}
 .spacer{flex:1;min-height:56px}
 
-.app>claude-header,.odo{flex:none}
+.app>header,.odo{flex:none}
 .dock{display:flex;justify-content:center;align-items:flex-end;padding-bottom:16px;min-height:0;flex:0 1 auto}
 .console{width:100%;max-width:600px;max-height:100%;overflow:auto;border-radius:24px;padding:20px;border:1px solid transparent;
 background:linear-gradient(180deg,#141318d9,#08080ae8) padding-box,var(--rim) border-box;
@@ -124,7 +124,7 @@ img.car:not([src]){visibility:hidden}
 .gauge span:last-child{text-align:right}
 .ach{border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:.8rem;color:var(--mist)}
 .ach.got{border-color:var(--gold);color:var(--gold-hi)}
-@media(max-width:430px){.brand{letter-spacing:.06em;font-size:.6rem;gap:8px}.ring{width:14px;height:14px}claude-header.bar{gap:6px}.console{padding:16px}}
+@media(max-width:430px){.brand{letter-spacing:.06em;font-size:.6rem;gap:8px}.ring{width:14px;height:14px}header.bar{gap:6px}.console{padding:16px}}
 @media(max-height:720px){.deeper{display:none}.why{font-size:.86rem}.gain{font-size:1.9rem}.in{gap:9px}h3{font-size:1.25rem}.odo{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -134,11 +134,11 @@ img.car:not([src]){visibility:hidden}
 <div class="app" id="app">
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="veil"></div>
-  <claude-header class="bar pad">
-    <span class="brand"><i class="ring"></i><span>Niche Mileage</span></span>
+  <header class="bar pad">
+    <span class="brand"><i class="ring"></i><span>BarnFind</span></span>
     <button id="garageBtn">Garage</button>
     <button id="soundBtn" class="icon" aria-pressed="false" aria-label="Turn sound on"></button>
-  </claude-header>
+  </header>
   <div class="odo" id="odo"><strong id="km">000</strong><small id="sub">Lifetime km</small></div>
   <div class="spacer"></div>
   <main class="dock pad"><section class="console" id="console"></section></main>
@@ -897,10 +897,11 @@ return{ok:true,render,reset,setCar,thumb};
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const KEY="niche-mileage-v2";
+const KEY="barnfind-v1";
+const OLD_KEY="niche-mileage-v2";
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let save={km:0,car:"mclarenp1",best:{},gp:0,ach:[],sound:false};
-try{Object.assign(save,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY)||"null")||{});}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}};
 const myCar=()=>GARAGE.find(g=>g.id===save.car)||GARAGE.find(g=>g.id==="mclarenp1");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -940,13 +941,16 @@ async function verifyCarOnline(query, pid, signal) {
   }
   if (!best) return { real: false };
 
-  const textBlob = (best.title + " " + best.extract + " " + (best.categories || []).map(c => c.title).join(" ")).toLowerCase();
+  const firstSentenceRaw = best.extract.split(/(?<=[.!?])\s+/)[0] || "";
+  const catText = (best.categories || []).map(c => c.title).join(" ");
+  const textBlob = (best.title + " " + best.extract + " " + catText).toLowerCase();
+  const introLead = (best.title + " " + firstSentenceRaw + " " + catText).toLowerCase();
   const cleanTitle = best.title.replace(/\s*\(.*?\)\s*/g, "").trim();
 
   let fits = true;
   let whyNot = "";
   if (COUNTRY_NAMES[pid]) {
-    fits = COUNTRY_NAMES[pid].some(w => textBlob.includes(w));
+    fits = COUNTRY_NAMES[pid].some(w => introLead.includes(w));
     if (!fits) whyNot = "Doesn't appear to be from that country.";
   } else if (pid === "suv") {
     fits = /\b(suv|sport utility|crossover|off-road|4x4|four-wheel drive)\b/.test(textBlob);
@@ -981,14 +985,15 @@ async function verifyCarOnline(query, pid, signal) {
   } else if (pid === "rally") {
     fits = /\b(rally|rallying|wrc|group b|group a)\b/.test(textBlob);
   } else if (pid === "old") {
-    const yrs = [...textBlob.matchAll(/\b(18\d\d|19[0-6]\d)\b/g)];
+    const yrs = [...firstSentenceRaw.matchAll(/\b(18\d\d|19[0-6]\d)\b/g)];
     fits = yrs.length > 0;
   } else if (pid === "eighties") {
-    fits = /\b198\d\b/.test(textBlob);
+    fits = /\b198\d\b/.test(firstSentenceRaw);
   } else if (pid === "nineties") {
-    fits = /\b199\d\b/.test(textBlob);
+    fits = /\b199\d\b/.test(firstSentenceRaw);
   } else if (pid === "digit") {
-    const modelPart = cleanTitle.split(" ").slice(1).join(" ") || cleanTitle;
+    const stripped = cleanTitle.replace(/^(Alfa Romeo|Aston Martin|Land Rover|Rolls-Royce|Mercedes-Benz|De Tomaso|Gordon Murray|Hispano Suiza|W Motors|General Motors)\s+/i, "");
+    const modelPart = stripped === cleanTitle ? (cleanTitle.split(" ").slice(1).join(" ") || cleanTitle) : stripped;
     fits = /\d/.test(modelPart);
   } else if (pid === "m") {
     fits = /^m/i.test(cleanTitle);
@@ -1249,7 +1254,7 @@ function finish(){
   $("garageBtn").disabled=false;
   $("again").onclick=()=>start(r.mode,next?r.track+1:r.track);
   $("home").onclick=menu;
-  $("share").onclick=async()=>{const s=`Niche Mileage, ${r.label}: ${r.km} km\n${r.log.map(l=>l.niche>=75?"◆":l.niche>=35?"◈":l.niche?"◇":"·").join(" ")}`;
+  $("share").onclick=async()=>{const bestFind=[...r.log].filter(l=>l.niche>0).sort((a,b)=>b.niche-a.niche)[0];const s=`BarnFind, ${r.label}: ${r.km} km${bestFind?`\nBest find: ${bestFind.name} (${bestFind.niche})`:""}\n${r.log.map(l=>l.niche>=75?"◆":l.niche>=35?"◈":l.niche?"◇":"·").join(" ")}`;
     try{await navigator.clipboard.writeText(s);$("share").textContent="Copied";}catch(e){const t=$("shareText");t.value=s;t.hidden=false;t.select();}};
 }
 
